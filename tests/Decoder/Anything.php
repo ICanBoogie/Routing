@@ -2,15 +2,15 @@
 
 namespace Test\ICanBoogie\Routing\Decoder;
 
-use ICanBoogie\Routing\DecodableFromString;
+use ICanBoogie\Routing\DecodableFromValue;
 use ICanBoogie\Routing\Decoder;
 
 /**
- * A type whose `from()` accepts more than a string, and returns `static`.
+ * A type that keeps what it receives, and whose `from()` returns `static`.
  */
 final readonly class Anything implements Decoder
 {
-    use DecodableFromString;
+    use DecodableFromValue;
 
     public static function from(mixed $value): static
     {

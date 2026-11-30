@@ -252,8 +252,8 @@ final class PlanBuilderTest extends TestCase
                 [ '/' ],
                 [ new Decoded('query', 'article', Article::class, Article::class) ]
             ],
-            'decoded from a string by its type' => [
-                'decoded_self_string',
+            'decoded from a value by its type' => [
+                'decoded_self_value',
                 [ '/' ],
                 [ new Decoded('query', 'code', Code::class, Code::class) ]
             ],
@@ -550,6 +550,13 @@ final class PlanBuilderTest extends TestCase
                 [ '/articles/:id' ],
                 "`$class::body_decoder_without_attribute()` parameter `\$rename`: "
                 . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename` decodes the body, bind it with #[Body]."
+            ],
+            'decoder rejecting the body' => [
+                'value_decoder_on_body',
+                [ '/' ],
+                "`$class::value_decoder_on_body()` parameter `\$code`: "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\Code` doesn't decode the body, "
+                . "bind it with #[Path], #[Query], or #[Part]."
             ],
             'decoded scalar' => [
                 'decoded_scalar',

@@ -269,7 +269,7 @@ final class PlanController
         return new Response();
     }
 
-    public function decoded_self_string(#[Query] Code $code): Response
+    public function decoded_self_value(#[Query] Code $code): Response
     {
         return new Response();
     }
@@ -326,6 +326,11 @@ final class PlanController
     }
 
     public function body_decoder_without_attribute(Rename $rename): Response
+    {
+        return new Response();
+    }
+
+    public function value_decoder_on_body(#[Body] Code $code): Response
     {
         return new Response();
     }

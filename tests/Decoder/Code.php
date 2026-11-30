@@ -2,24 +2,24 @@
 
 namespace Test\ICanBoogie\Routing\Decoder;
 
-use ICanBoogie\Routing\DecodableFromString;
+use ICanBoogie\Routing\DecodableFromValue;
 use ICanBoogie\Routing\Decoder;
-use InvalidArgumentException;
 
 use function ctype_upper;
+use function is_string;
 
 /**
- * A readonly type that decodes itself from a string.
+ * A readonly type that decodes itself from a value, and rejects it with its own exception.
  */
 final readonly class Code implements Decoder
 {
-    use DecodableFromString;
+    use DecodableFromValue;
 
-    public static function from(string $value): self
+    public static function from(mixed $value): self
     {
-        return ctype_upper($value)
+        return is_string($value) && ctype_upper($value)
             ? new self($value)
-            : throw new InvalidArgumentException("Not a code");
+            : throw new InvalidCode("Not a code");
     }
 
     private function __construct(public string $value)

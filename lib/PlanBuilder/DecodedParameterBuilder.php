@@ -121,7 +121,8 @@ final readonly class DecodedParameterBuilder
     }
 
     /**
-     * A decoder marked with {@see Attribute\RequiresBody} cannot be bound to another source.
+     * A decoder marked with {@see Attribute\RequiresBody} cannot be bound to another source, one
+     * marked with {@see Attribute\RejectsBody} cannot be bound to the body.
      *
      * @param class-string<Decoder> $decoder
      * @param 'path'|'query'|'part'|'body' $source
@@ -134,15 +135,21 @@ final readonly class DecodedParameterBuilder
         string $decoder,
         string $source
     ): void {
-        $requires_body = new ReflectionClass($decoder)
-            ->getMethod('decode')
-            ->getAttributes(Attribute\RequiresBody::class);
+        $decode = new ReflectionClass($decoder)->getMethod('decode');
 
-        if ($requires_body && $source !== 'body') {
+        if ($source !== 'body' && $decode->getAttributes(Attribute\RequiresBody::class)) {
             throw ConfigNotValid::for_parameter(
                 $method,
                 $parameter,
                 "`$decoder` decodes the body, bind it with #[Body]."
+            );
+        }
+
+        if ($source === 'body' && $decode->getAttributes(Attribute\RejectsBody::class)) {
+            throw ConfigNotValid::for_parameter(
+                $method,
+                $parameter,
+                "`$decoder` doesn't decode the body, bind it with #[Path], #[Query], or #[Part]."
             );
         }
     }

@@ -87,10 +87,13 @@ PHP 8.4+, `icanboogie/config`
     - `#[RequiresBody]`, on the `decode()` method of a decoder that only decodes the body, as those
       of the traits do, makes binding it to anything but `#[Body]` a mistake that `PlanBuilder`
       reports when the configuration is built.
-    - The trait `DecodableFromString`, for a class that decodes itself from a string, implements
-      `Decoder::decode()`. It rejects a value that is not a string, such as an array, and the class
-      only has to implement `from(string)`, see
-      [docs/StatelessControllers.md](docs/StatelessControllers.md#decoding-a-string).
+    - The trait `DecodableFromValue`, for a class that decodes itself from a value of the path, the
+      query string, or the body, implements `Decoder::decode()`. The class only has to implement
+      `from(mixed)`, which checks the value and throws its own exceptions, see
+      [docs/StatelessControllers.md](docs/StatelessControllers.md#decoding-a-value).
+    - `#[RejectsBody]`, on the `decode()` method of a decoder that doesn't decode the body, as that
+      of `DecodableFromValue` does, makes binding it with `#[Body]` a mistake that `PlanBuilder`
+      reports when the configuration is built.
     - `Body` provides the raw body of the request, the `SplFileObject` found in
       `Request::$body_stream`, which `Request::from_server()` opens on `php://input`. It is bound with
       `#[Body]`, for what `#[Part]` can't provide, e.g. XML or a large upload. With a decoder,

@@ -539,27 +539,32 @@ class of the parameter, see [Decoding a JSON object](#decoding-a-json-object).
   throws them can be used as is. They are reported like a value that cannot be cast: a 404 for a
   path value, a 400 otherwise. Any other exception is a bug and propagates.
 
-#### Decoding a string
+#### Decoding a value
 
-A class that decodes itself from a single string, such as a slug or an identifier, uses the trait
-`DecodableFromString`. It implements `decode()`, the class only has to implement `from()`:
+A class that decodes itself from a single value, such as a slug, an identifier, or a quantity, uses
+the trait `DecodableFromValue`. It implements `decode()`, the class only has to implement `from()`:
 
 ```php
 <?php
 
-use ICanBoogie\Routing\DecodableFromString;
+use ICanBoogie\Routing\DecodableFromValue;
 use ICanBoogie\Routing\Decoder;
-use InvalidArgumentException;
+
+final class InvalidSlug extends InvalidArgumentException
+{
+}
 
 final readonly class Slug implements Decoder
 {
-    use DecodableFromString;
+    use DecodableFromValue;
 
-    public static function from(string $value): self
+    public static function from(mixed $value): self
     {
+        is_string($value) or throw new InvalidSlug("A slug must be a string");
+
         return preg_match('/^[a-z0-9-]+$/', $value)
             ? new self($value)
-            : throw new InvalidArgumentException("Not a slug");
+            : throw new InvalidSlug("Not a slug");
     }
 
     private function __construct(public string $value)
@@ -571,14 +576,18 @@ final readonly class Slug implements Decoder
 public function list(#[Query] ?Slug $category = null): Response
 ```
 
-- A value that is not a string is rejected before `from()` is called. The client chooses the type of
-  a value of the query string or of the body, e.g. `?category[]=a` is an array, which a `decode()`
-  passing the value straight to `from(string)` would turn into a `TypeError`, a server error.
-- A number or a boolean of a JSON body is rejected too. A class made from an integer implements
-  `decode()` itself.
-- `from()` may accept more than a string, e.g. `mixed`, for its other callers.
-- It cannot be bound with `#[Body]`, which provides a file object. Unlike a decoder of the body, the
-  mistake is only found when the action is called.
+- `from()` receives the value as the client sent it, and must check its type: from the query string
+  or the body it can be an array, e.g. `?category[]=a`, and in JSON a number or a boolean. That's
+  why it must accept `mixed`; PHP rejects a class with a `from(string)`.
+- The exceptions are the class's own. Those that extend `InvalidArgumentException`, `ValueError`, or
+  `NotDecodable` reject the value, and are kept as the previous exception of the one reported to the
+  client.
+- It cannot be bound with `#[Body]`, which provides a file object: the mistake is found when the
+  configuration is built.
+- A decoder of your own that doesn't decode the body gets the same check with
+  `#[Attribute\RejectsBody]` on its `decode()` method. A class that overrides the `decode()` of the
+  trait, e.g. to call it under an alias, replaces its attributes: add `#[RejectsBody]` to keep the
+  check, otherwise the trait only throws a `LogicException` when the action is called.
 
 #### Decoding a JSON object
 
