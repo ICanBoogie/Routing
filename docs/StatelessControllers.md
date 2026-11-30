@@ -312,9 +312,9 @@ public function add_note(#[Path('id')] int $invoice_id, #[Part] string $text, #[
 ```
 
 `#[Part]` reads `Request::$request_params`. PHP fills it from `$_POST` for
-`application/x-www-form-urlencoded` and `multipart/form-data`, but **not for `application/json`**:
-`icanboogie/http` leaves the body untouched, so for a JSON request `request_params` is empty and
-every `#[Part]` is missing. To use `#[Part]` with JSON, add the middleware that decodes the body, see
+`application/x-www-form-urlencoded` and `multipart/form-data`, only for a `POST` request, and **not
+for `application/json`**: `icanboogie/http` leaves the body untouched, so for a JSON request
+`request_params` is empty and every `#[Part]` is missing. To use `#[Part]` with JSON, add the middleware that decodes the body, see
 [Reading a JSON body](#reading-a-json-body). Otherwise read the body with a [decoder](#decoders)
 bound to `#[Body]`, which suits a JSON body that makes an object (a command, a DTO) better than one
 `#[Part]` per property.
@@ -436,7 +436,6 @@ the middleware that reads `request_params`, so that it runs before them.
 - A body that is not valid JSON is a 400, `Exception\BodyNotValid`.
 - An empty body, a list, or a scalar leaves `request_params` as it is, so that an action can read it
   with `#[Body]`. For a `#[Part]` parameter, the value is missing.
-- A `_method` property is discarded: the method of a request can't change once it is routed.
 
 The body can be read again, `#[Body]` still gets the whole of it.
 

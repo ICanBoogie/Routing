@@ -172,16 +172,6 @@ final class DecodeJsonBodyTest extends TestCase
         ];
     }
 
-    public function test_the_method_cannot_be_overridden_by_a_json_body(): void
-    {
-        $request = $this->json_request('{"title":"Fav","_method":"DELETE"}');
-
-        $this->chain($request);
-
-        $this->assertSame(RequestMethod::METHOD_POST, $request->method);
-        $this->assertSame([ 'title' => 'Fav' ], $request->request_params);
-    }
-
     public function test_reads_a_body_that_was_read_already(): void
     {
         $title = str_repeat('a', 20000);

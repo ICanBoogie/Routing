@@ -254,7 +254,8 @@ the body left out.
   The application opts in with the middleware `Middleware\DecodeJsonBody`. Once filled,
   `#[Part]` does not care about the encoding. The names `#[Get]` and `#[Post]` would echo
   `$_GET` and `$_POST`, but they are taken by the route shortcuts, and the source is not tied to the
-  HTTP method: a `#[Put]` route reads its form data or JSON from the same `request_params`.
+  HTTP method: a `#[Put]` route reads its JSON from the same `request_params`. PHP doesn't decode
+  the form data of a `PUT` request.
 - `#[Body]` is the raw body as a stream, `Request::$body_stream`, a `SplFileObject` on
   `php://input` that `icanboogie/http` opens, and that tests can replace. Decoded
   data is already available through `#[Part]`: PHP decodes `application/x-www-form-urlencoded` and

@@ -25,9 +25,6 @@ use const JSON_THROW_ON_ERROR;
  *
  * The middleware wraps every action, so it leaves alone what it can't put in `request_params`: an
  * empty body, or a list or a scalar, which an action may read with `#[Body]`.
- *
- * A `_method` property is discarded: {@see Request::$method} reads it from `request_params`, and the
- * method must not change once the request has been routed.
  */
 final class DecodeJsonBody implements Middleware
 {
@@ -74,8 +71,6 @@ final class DecodeJsonBody implements Middleware
                 if (!is_array($data) || !str_starts_with(ltrim($json), '{')) {
                     return;
                 }
-
-                unset($data['_method']);
 
                 /** @var array<string, mixed> $data */
                 $request->request_params = $data;
