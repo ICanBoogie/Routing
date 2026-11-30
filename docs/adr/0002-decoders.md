@@ -142,6 +142,8 @@ one per method.
 
 - `using` is not a class implementing `Decoder`;
 - the return type of `decode()` is not assignable to the type of the parameter;
+- `decode()` has `#[RequiresBody]` and the parameter doesn't have `#[Body]`. An attribute rather
+  than an interface, because a trait that implements `decode()` brings it along;
 - the type of the parameter is neither a scalar, a backed enum, nor a `Decoder`, and there is no
   `using`;
 - the default value of a decoded parameter cannot be exported (see Failure).

@@ -16,6 +16,10 @@ use ICanBoogie\Routing\Exception\NotDecodable;
  * `decode(EncodedValue $value): Slug`. A decoder that serves many types keeps `object` and reads
  * the class to produce from {@see EncodedValue::$into_class}.
  *
+ * A decoder that only decodes the body marks its `decode()` method with
+ * {@see Attribute\RequiresBody}, so that binding it to anything but `#[Body]` is found when the
+ * configuration is built.
+ *
  * The design is explained in docs/adr/0002-decoders.md.
  */
 interface Decoder

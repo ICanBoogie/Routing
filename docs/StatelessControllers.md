@@ -614,8 +614,12 @@ public function update(int $id, #[Body(using: JsonBody::class)] UpdateArticle $c
   as is to a constructor is a `TypeError`, a server error. Reject it with `NotDecodable`.
 - With `DecodableFromJsonObject`, a parameter of another type is a mistake found when the
   configuration is built. With `DecodesJsonObject`, it is only found when the action is called.
-- The traits only decode the body. The source is not checked when the configuration is built: used
-  with another one, they throw a `LogicException` when a request provides the value.
+- The traits only decode the body. A parameter that uses one without `#[Body]` is a mistake found
+  when the configuration is built.
+- A decoder of your own that only decodes the body gets the same check with
+  `#[Attribute\RequiresBody]` on its `decode()` method. A class that overrides the `decode()` of a
+  trait, e.g. to call it under an alias, replaces its attributes: add `#[RequiresBody]` to keep the
+  check, otherwise the trait only throws a `LogicException` when a request provides the value.
 - They don't check the `Content-Type` of the request, which a decoder doesn't receive. Don't count
   on them to refuse requests made by other sites.
 

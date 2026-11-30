@@ -121,6 +121,33 @@ final readonly class DecodedParameterBuilder
     }
 
     /**
+     * A decoder marked with {@see Attribute\RequiresBody} cannot be bound to another source.
+     *
+     * @param class-string<Decoder> $decoder
+     * @param 'path'|'query'|'part'|'body' $source
+     *
+     * @throws ConfigNotValid
+     */
+    private static function assert_decoder_accepts(
+        ReflectionMethod $method,
+        ReflectionParameter $parameter,
+        string $decoder,
+        string $source
+    ): void {
+        $requires_body = new ReflectionClass($decoder)
+            ->getMethod('decode')
+            ->getAttributes(Attribute\RequiresBody::class);
+
+        if ($requires_body && $source !== 'body') {
+            throw ConfigNotValid::for_parameter(
+                $method,
+                $parameter,
+                "`$decoder` decodes the body, bind it with #[Body]."
+            );
+        }
+    }
+
+    /**
      * @param class-string<Decoder> $decoder
      *
      * @throws ConfigNotValid
@@ -149,6 +176,8 @@ final readonly class DecodedParameterBuilder
             $attribute instanceof Attribute\Body => 'body',
             default => 'path',
         };
+
+        self::assert_decoder_accepts($method, $parameter, $decoder, $source);
 
         $name = ($attribute instanceof Attribute\Body ? null : $attribute?->name) ?? $parameter->getName();
         $nullable = $parameter->allowsNull();

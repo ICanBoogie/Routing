@@ -2,6 +2,7 @@
 
 namespace ICanBoogie\Routing;
 
+use ICanBoogie\Routing\Attribute\RequiresBody;
 use ICanBoogie\Routing\Exception\NotDecodable;
 use LogicException;
 
@@ -16,8 +17,10 @@ trait DecodableFromJsonObject
 {
     /**
      * @throws NotDecodable if the body is not a JSON object, or `from_array()` rejects it.
-     * @throws LogicException if the value is not the body, the decoder is not bound with `#[Body]`.
+     * @throws LogicException if the value is not the body, which the configuration prevents,
+     *     unless the class calls this method from its own `decode()`, or code calls it directly.
      */
+    #[RequiresBody]
     public static function decode(EncodedValue $value): static
     {
         return static::from_array(JsonObject::from_body($value, static::class));

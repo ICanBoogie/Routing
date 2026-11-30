@@ -521,6 +521,30 @@ final class PlanBuilderTest extends TestCase
                 . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename::decode()` returns "
                 . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename`, which is not assignable to"
             ],
+            'body decoder on the query' => [
+                'body_decoder_on_query',
+                [ '/' ],
+                "`$class::body_decoder_on_query()` parameter `\$rename`: "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename` decodes the body, bind it with #[Body]."
+            ],
+            'body decoder on a part' => [
+                'body_decoder_on_part',
+                [ '/' ],
+                "`$class::body_decoder_on_part()` parameter `\$payload`: "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\JsonBody` decodes the body, bind it with #[Body]."
+            ],
+            'body decoder on the path' => [
+                'body_decoder_on_path',
+                [ '/articles/:rename' ],
+                "`$class::body_decoder_on_path()` parameter `\$rename`: "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename` decodes the body, bind it with #[Body]."
+            ],
+            'body decoder without an attribute' => [
+                'body_decoder_without_attribute',
+                [ '/articles/:id' ],
+                "`$class::body_decoder_without_attribute()` parameter `\$rename`: "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename` decodes the body, bind it with #[Body]."
+            ],
             'decoded scalar' => [
                 'decoded_scalar',
                 [ '/' ],

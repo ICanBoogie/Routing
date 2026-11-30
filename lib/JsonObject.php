@@ -31,7 +31,7 @@ final class JsonObject
      *     The properties of the JSON object, nested objects are arrays too.
      *
      * @throws NotDecodable if the body is not a JSON object.
-     * @throws LogicException if the value is not the body, the decoder is not bound with `#[Body]`.
+     * @throws LogicException if the value is not the body, see {@see DecodesJsonObject::decode()}.
      */
     public static function from_body(EncodedValue $value, string $decoder): array
     {

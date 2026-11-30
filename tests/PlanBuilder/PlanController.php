@@ -16,7 +16,9 @@ use ICanBoogie\Routing\IntoResponse;
 use ICanBoogie\Routing\Route;
 use SplFileObject;
 use Test\ICanBoogie\Routing\Decoder\Article;
+use Test\ICanBoogie\Routing\Decoder\JsonBody;
 use Test\ICanBoogie\Routing\Decoder\NotADecoder;
+use Test\ICanBoogie\Routing\Decoder\Payload;
 use Test\ICanBoogie\Routing\Decoder\Probe;
 use Test\ICanBoogie\Routing\Decoder\Rename;
 use Test\ICanBoogie\Routing\Decoder\Slug;
@@ -298,6 +300,26 @@ final class PlanController
     }
 
     public function decoded_json_object_unrelated(#[Body(using: Rename::class)] Slug $slug): Response
+    {
+        return new Response();
+    }
+
+    public function body_decoder_on_query(#[Query] Rename $rename): Response
+    {
+        return new Response();
+    }
+
+    public function body_decoder_on_part(#[Part(using: JsonBody::class)] Payload $payload): Response
+    {
+        return new Response();
+    }
+
+    public function body_decoder_on_path(#[Path] Rename $rename): Response
+    {
+        return new Response();
+    }
+
+    public function body_decoder_without_attribute(Rename $rename): Response
     {
         return new Response();
     }

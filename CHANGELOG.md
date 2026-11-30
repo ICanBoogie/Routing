@@ -84,6 +84,9 @@ PHP 8.4+, `icanboogie/config`
       implement `Decoder::decode()` for a JSON object found in the body. The class that uses one
       only has to make the object from the data, in `from_array()`, see
       [docs/StatelessControllers.md](docs/StatelessControllers.md#decoding-a-json-object).
+    - `#[RequiresBody]`, on the `decode()` method of a decoder that only decodes the body, as those
+      of the traits do, makes binding it to anything but `#[Body]` a mistake that `PlanBuilder`
+      reports when the configuration is built.
     - `Body` provides the raw body of the request, the `SplFileObject` found in
       `Request::$body_stream`, which `Request::from_server()` opens on `php://input`. It is bound with
       `#[Body]`, for what `#[Part]` can't provide, e.g. XML or a large upload. With a decoder,
