@@ -43,6 +43,12 @@ get_events()->attach(function (Route\BeforeRespondEvent $event, Route $route) {
 
 Controllers have their own, finer events, see [Controllers](Controllers.md).
 
+## The `DecodeJsonBody` middleware
+
+`Middleware\DecodeJsonBody` decodes the JSON object found in the body of an `application/json`
+request, so that `#[Part]` can read it, see
+[Reading a JSON body](StatelessControllers.md#reading-a-json-body).
+
 ## Writing middleware
 
 ```php

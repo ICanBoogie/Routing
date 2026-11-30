@@ -126,6 +126,10 @@ PHP 8.4+, `icanboogie/config`
       [olvlvl/composer-attribute-collector](https://github.com/olvlvl/composer-attribute-collector),
       which the application decides to require; it is not a requirement of the library. Controllers
       added with `add_controller()` are skipped, before or after.
+- Added the middleware `Middleware\DecodeJsonBody`, which decodes the JSON object of an
+  `application/json` request into `Request::$request_params`, so that `#[Part]` can read it. A body
+  that is not valid JSON throws `Exception\BodyNotValid`, a `ClientError`, see
+  [docs/StatelessControllers.md](docs/StatelessControllers.md#reading-a-json-body).
 - Added `IntoResponse\Json`, an `IntoResponse` that encodes data as a JSON response. Arrays and scalars
   are encoded as they are, objects, even nested, must implement `JsonSerializable` so that nothing is
   exposed by accident. A list is encoded item by item. Use `encode` to plug a

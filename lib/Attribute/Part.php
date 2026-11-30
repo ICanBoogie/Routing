@@ -10,9 +10,8 @@ use ICanBoogie\Routing\Decoder;
  * property of a JSON object.
  *
  * The pieces are those of {@see \ICanBoogie\HTTP\Request::$request_params}, which PHP fills from
- * `$_POST` for a form. A JSON body is **not** decoded by `icanboogie/http`: decode it into
- * `request_params` (e.g. in a middleware) or `#[Part]` finds nothing, see
- * docs/StatelessControllers.md.
+ * `$_POST` for a form. A JSON body is **not** decoded by `icanboogie/http`: add the middleware
+ * {@see \ICanBoogie\Routing\Middleware\DecodeJsonBody} or `#[Part]` finds nothing.
  *
  * `#[Part]` suits flat values. To build an object from a JSON body, e.g. a command, use {@see Body}
  * with a {@see Decoder}.

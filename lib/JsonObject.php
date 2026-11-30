@@ -17,7 +17,7 @@ use const JSON_THROW_ON_ERROR;
 
 /**
  * Reads the JSON object found in the body of the request, for {@see DecodesJsonObject} and
- * {@see DecodableFromJsonObject}.
+ * {@see DecodableFromJsonObject}. {@see Middleware\DecodeJsonBody} reads the body with it too.
  *
  * @internal
  */
@@ -57,7 +57,12 @@ final class JsonObject
         return $data;
     }
 
-    private static function read(SplFileObject $body): string
+    /**
+     * Returns the whole body, even if it has been read already.
+     *
+     * @throws RuntimeException if the body cannot be read.
+     */
+    public static function read(SplFileObject $body): string
     {
         // The body may have been read already, e.g. by a middleware.
         $body->rewind();

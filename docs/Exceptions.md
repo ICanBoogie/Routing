@@ -23,6 +23,8 @@ catch (\Throwable $e)
 The following exceptions are defined:
 
 - [ActionNotDefined][]: Thrown in an attempt to handle a route without action.
+- [BodyNotValid][]: Thrown by [DecodeJsonBody](StatelessControllers.md#reading-a-json-body) when the
+  body is not valid JSON. It extends `ICanBoogie\HTTP\ClientError`, a 400.
 - [InvalidPattern][]: Thrown when a pattern is blank or cannot be parsed.
 - [PatternRequiresValues][]: Thrown when formatting a pattern that has placeholders without values.
 - [PatternValueNotValid][]: Thrown when formatting a pattern with a value that doesn't satisfy the constraint of its placeholder.
@@ -44,6 +46,7 @@ The following exceptions are defined:
 
 [ActionNotDefined]: ../lib/Exception/ActionNotDefined.php
 [ActionTrait]:      ../lib/Controller/ActionTrait.php
+[BodyNotValid]: ../lib/Exception/BodyNotValid.php
 [ConfigNotValid]: ../lib/Exception/ConfigNotValid.php
 [InvalidPattern]:   ../lib/Exception/InvalidPattern.php
 [NotDecodable]: ../lib/Exception/NotDecodable.php
