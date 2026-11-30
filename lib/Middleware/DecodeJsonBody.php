@@ -15,7 +15,6 @@ use function json_decode;
 use function ltrim;
 use function str_starts_with;
 use function strcasecmp;
-use function trim;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -48,8 +47,8 @@ final class DecodeJsonBody implements Middleware
 
             private function decode(Request $request): void
             {
-                // Media types are case-insensitive, and `type` keeps the space that may precede `;`.
-                $type = trim((string) $request->headers->content_type->type);
+                // Media types are case-insensitive.
+                $type = (string) $request->headers->content_type->type;
 
                 if (strcasecmp($type, 'application/json') !== 0 || !$request->body_stream) {
                     return;
