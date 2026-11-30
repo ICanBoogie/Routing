@@ -394,7 +394,8 @@ or call the method with a `File`.
 without loading it in memory. The parameter is a `SplFileObject`, which tests can replace with the
 `body_stream` option of the request, a method has at most one, and the
 body is never missing, an empty body is an empty file. For a form, use `#[Part]`; for a JSON object, use
-`#[Part]` once the body is decoded into `request_params`, or a decoder on `#[Body]`.
+`#[Part]` once the body is decoded into `request_params`, or a [decoder](#decoding-a-json-object)
+on `#[Body]`.
 
 ```php
 <?php
@@ -511,29 +512,7 @@ public function show(Slug $slug): Response
 ```
 
 A decoder can serve many types by returning `object` and reading `EncodedValue::$into_class`, the
-class of the parameter. This one deserializes a JSON body into whatever class the action expects:
-
-```php
-<?php
-
-final class JsonBody implements Decoder
-{
-    public static function decode(EncodedValue $value): object
-    {
-        $class = $value->into_class;
-
-        return $value->value instanceof SplFileObject
-            ? MyDeserializer::deserialize($value->value->fread(…), $class)
-            : throw new NotDecodable("Expected the body of the request");
-    }
-}
-
-#[Post('/articles')]
-public function create(#[Body(using: JsonBody::class)] CreateArticle $command): Response
-
-#[Put('/articles/:id')]
-public function update(int $id, #[Body(using: JsonBody::class)] UpdateArticle $command): Response
-```
+class of the parameter, see [Decoding a JSON object](#decoding-a-json-object).
 
 - The return type of `decode()` must be a class assignable to the type of the parameter, narrow it.
   Mistakes are found when the configuration is built. A decoder that serves many types, e.g. one
@@ -556,6 +535,89 @@ public function update(int $id, #[Body(using: JsonBody::class)] UpdateArticle $c
   `ValueError`, e.g. thrown by `Status::from()`, are treated the same way, so a method that already
   throws them can be used as is. They are reported like a value that cannot be cast: a 404 for a
   path value, a 400 otherwise. Any other exception is a bug and propagates.
+
+#### Decoding a JSON object
+
+Two traits implement `decode()` for a JSON object found in the body: they read the body, parse it,
+and reject anything that is not an object, such as invalid JSON or an array. The class that uses one
+implements `from_array()` to make the object from the data.
+
+| Trait                     | For                              | `decode()` returns |
+|---------------------------|----------------------------------|--------------------|
+| `DecodableFromJsonObject` | a class that decodes itself      | `static`           |
+| `DecodesJsonObject`       | a decoder that serves many types | `object`           |
+
+With `DecodableFromJsonObject`, a class decodes itself, without a serializer:
+
+```php
+<?php
+
+use ICanBoogie\Routing\DecodableFromJsonObject;
+use ICanBoogie\Routing\Decoder;
+use ICanBoogie\Routing\Exception\NotDecodable;
+
+final readonly class RenameArticle implements Decoder
+{
+    use DecodableFromJsonObject;
+
+    protected static function from_array(array $data): static
+    {
+        $title = $data['title'] ?? null;
+
+        return is_string($title)
+            ? new self($title)
+            : throw new NotDecodable("`title` must be a string");
+    }
+
+    public function __construct(public string $title)
+    {
+    }
+}
+
+#[Patch('/articles/:id')]
+public function rename(int $id, #[Body] RenameArticle $command): Response
+```
+
+With `DecodesJsonObject`, a single decoder can call a serializer, to make whatever class the action
+expects. The exception the serializer throws for bad data must become a `NotDecodable`, otherwise it
+is a server error:
+
+```php
+<?php
+
+use ICanBoogie\Routing\Decoder;
+use ICanBoogie\Routing\DecodesJsonObject;
+use ICanBoogie\Routing\Exception\NotDecodable;
+
+final class JsonBody implements Decoder
+{
+    use DecodesJsonObject;
+
+    protected static function from_array(array $data, string $into_class): object
+    {
+        try {
+            return MyDeserializer::deserialize($data, $into_class);
+        } catch (MyDeserializationFailed $e) {
+            throw new NotDecodable($e->getMessage(), previous: $e);
+        }
+    }
+}
+
+#[Post('/articles')]
+public function create(#[Body(using: JsonBody::class)] CreateArticle $command): Response
+
+#[Put('/articles/:id')]
+public function update(int $id, #[Body(using: JsonBody::class)] UpdateArticle $command): Response
+```
+
+- The data is provided by the client, check it: a missing property, or one of the wrong type, passed
+  as is to a constructor is a `TypeError`, a server error. Reject it with `NotDecodable`.
+- With `DecodableFromJsonObject`, a parameter of another type is a mistake found when the
+  configuration is built. With `DecodesJsonObject`, it is only found when the action is called.
+- The traits only decode the body. The source is not checked when the configuration is built: used
+  with another one, they throw a `LogicException` when a request provides the value.
+- They don't check the `Content-Type` of the request, which a decoder doesn't receive. Don't count
+  on them to refuse requests made by other sites.
 
 ### Optional parameters
 

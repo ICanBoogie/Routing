@@ -79,6 +79,11 @@ PHP 8.4+, `icanboogie/config`
       `EncodedValue::$into_class` is the class to produce, so that a single decoder can serve many
       types by keeping `object` as its return type, e.g. deserializing a JSON body into the class of
       the parameter.
+    - The traits `DecodableFromJsonObject`, for a class that decodes itself, and
+      `DecodesJsonObject`, for a decoder that serves many types, e.g. one that calls a serializer,
+      implement `Decoder::decode()` for a JSON object found in the body. The class that uses one
+      only has to make the object from the data, in `from_array()`, see
+      [docs/StatelessControllers.md](docs/StatelessControllers.md#decoding-a-json-object).
     - `Body` provides the raw body of the request, the `SplFileObject` found in
       `Request::$body_stream`, which `Request::from_server()` opens on `php://input`. It is bound with
       `#[Body]`, for what `#[Part]` can't provide, e.g. XML or a large upload. With a decoder,

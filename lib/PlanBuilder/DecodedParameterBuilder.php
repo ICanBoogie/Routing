@@ -114,8 +114,8 @@ final readonly class DecodedParameterBuilder
             throw ConfigNotValid::for_parameter(
                 $method,
                 $parameter,
-                "`$decoder::decode()` returns `" . ($returned ?? 'mixed') . "`, which is not assignable to "
-                . "`$expected_name`, declare a return type that is, or `object`."
+                "`$decoder::decode()` returns `" . ($returned_name ?? $returned ?? 'mixed') . "`, which is "
+                . "not assignable to `$expected_name`, declare a return type that is, or `object`."
             );
         }
     }

@@ -18,6 +18,7 @@ use SplFileObject;
 use Test\ICanBoogie\Routing\Decoder\Article;
 use Test\ICanBoogie\Routing\Decoder\NotADecoder;
 use Test\ICanBoogie\Routing\Decoder\Probe;
+use Test\ICanBoogie\Routing\Decoder\Rename;
 use Test\ICanBoogie\Routing\Decoder\Slug;
 use Test\ICanBoogie\Routing\Decoder\SlugDecoder;
 use Test\ICanBoogie\Routing\Decoder\Unrelated;
@@ -199,6 +200,11 @@ final class PlanController
         return new Response();
     }
 
+    public function decoded_json_object_body(#[Body] Rename $rename): Response
+    {
+        return new Response();
+    }
+
     public function body_and_others(
         #[Path] int $id,
         #[Query] int $page = 1,
@@ -287,6 +293,11 @@ final class PlanController
     }
 
     public function decoded_unrelated(#[Query(using: Unrelated::class)] Slug $slug): Response
+    {
+        return new Response();
+    }
+
+    public function decoded_json_object_unrelated(#[Body(using: Rename::class)] Slug $slug): Response
     {
         return new Response();
     }

@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Test\ICanBoogie\Routing\Decoder\Article;
 use Test\ICanBoogie\Routing\Decoder\Probe;
+use Test\ICanBoogie\Routing\Decoder\Rename;
 use Test\ICanBoogie\Routing\Decoder\Slug;
 use Test\ICanBoogie\Routing\Decoder\SlugDecoder;
 use Test\ICanBoogie\Routing\Decoder\Wide;
@@ -283,6 +284,11 @@ final class PlanBuilderTest extends TestCase
                 [ '/' ],
                 [ new Decoded('body', 'article', Article::class, Article::class) ]
             ],
+            'JSON object body by its type' => [
+                'decoded_json_object_body',
+                [ '/' ],
+                [ new Decoded('body', 'rename', Rename::class, Rename::class) ]
+            ],
             'body and other sources' => [
                 'body_and_others',
                 [ '/articles/:id' ],
@@ -507,6 +513,13 @@ final class PlanBuilderTest extends TestCase
                 [ '/' ],
                 "`$class::decoded_unrelated()` parameter `\$slug`: "
                 . "`Test\\ICanBoogie\\Routing\\Decoder\\Unrelated::decode()` returns `stdClass`, which is not assignable to"
+            ],
+            'class decoding itself from JSON returns another type' => [
+                'decoded_json_object_unrelated',
+                [ '/' ],
+                "`$class::decoded_json_object_unrelated()` parameter `\$slug`: "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename::decode()` returns "
+                . "`Test\\ICanBoogie\\Routing\\Decoder\\Rename`, which is not assignable to"
             ],
             'decoded scalar' => [
                 'decoded_scalar',
