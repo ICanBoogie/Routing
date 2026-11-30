@@ -16,6 +16,7 @@ use ICanBoogie\Routing\IntoResponse;
 use ICanBoogie\Routing\Route;
 use SplFileObject;
 use Test\ICanBoogie\Routing\Decoder\Article;
+use Test\ICanBoogie\Routing\Decoder\Code;
 use Test\ICanBoogie\Routing\Decoder\JsonBody;
 use Test\ICanBoogie\Routing\Decoder\NotADecoder;
 use Test\ICanBoogie\Routing\Decoder\Payload;
@@ -264,6 +265,11 @@ final class PlanController
     }
 
     public function decoded_self_query(#[Query] Article $article): Response
+    {
+        return new Response();
+    }
+
+    public function decoded_self_string(#[Query] Code $code): Response
     {
         return new Response();
     }

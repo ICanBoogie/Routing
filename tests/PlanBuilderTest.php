@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Test\ICanBoogie\Routing\Decoder\Article;
+use Test\ICanBoogie\Routing\Decoder\Code;
 use Test\ICanBoogie\Routing\Decoder\Probe;
 use Test\ICanBoogie\Routing\Decoder\Rename;
 use Test\ICanBoogie\Routing\Decoder\Slug;
@@ -250,6 +251,11 @@ final class PlanBuilderTest extends TestCase
                 'decoded_self_query',
                 [ '/' ],
                 [ new Decoded('query', 'article', Article::class, Article::class) ]
+            ],
+            'decoded from a string by its type' => [
+                'decoded_self_string',
+                [ '/' ],
+                [ new Decoded('query', 'code', Code::class, Code::class) ]
             ],
             'decoded object' => [
                 'decoded_object',

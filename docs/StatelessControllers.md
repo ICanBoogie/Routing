@@ -539,6 +539,47 @@ class of the parameter, see [Decoding a JSON object](#decoding-a-json-object).
   throws them can be used as is. They are reported like a value that cannot be cast: a 404 for a
   path value, a 400 otherwise. Any other exception is a bug and propagates.
 
+#### Decoding a string
+
+A class that decodes itself from a single string, such as a slug or an identifier, uses the trait
+`DecodableFromString`. It implements `decode()`, the class only has to implement `from()`:
+
+```php
+<?php
+
+use ICanBoogie\Routing\DecodableFromString;
+use ICanBoogie\Routing\Decoder;
+use InvalidArgumentException;
+
+final readonly class Slug implements Decoder
+{
+    use DecodableFromString;
+
+    public static function from(string $value): self
+    {
+        return preg_match('/^[a-z0-9-]+$/', $value)
+            ? new self($value)
+            : throw new InvalidArgumentException("Not a slug");
+    }
+
+    private function __construct(public string $value)
+    {
+    }
+}
+
+#[Get('/articles')]
+public function list(#[Query] ?Slug $category = null): Response
+```
+
+- A value that is not a string is rejected before `from()` is called. The client chooses the type of
+  a value of the query string or of the body, e.g. `?category[]=a` is an array, which a `decode()`
+  passing the value straight to `from(string)` would turn into a `TypeError`, a server error.
+- A number or a boolean of a JSON body is rejected too. A class made from an integer implements
+  `decode()` itself.
+- `from()` may accept more than a string, e.g. `mixed`, for its other callers.
+- It cannot be bound with `#[Body]`, which provides a file object. Unlike a decoder of the body, the
+  mistake is only found when the action is called.
+
 #### Decoding a JSON object
 
 Two traits implement `decode()` for a JSON object found in the body: they read the body, parse it,
