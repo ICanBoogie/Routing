@@ -163,6 +163,9 @@ inferred from the name of the controller and the name of the method, used as is:
 | `UserPostsController` | `show`      | `user-posts:show`    |
 | `InvoicesController`  | `by_status` | `invoices:by_status` |
 
+Renaming a controller or a method therefore renames its inferred actions, see
+[stable references](UrlGeneration.md#stable-references).
+
 The name of the controller is its class name without the `Controller` suffix, hyphenated. It is
 not pluralized: the class name is what you get, so `ContactController` is a single resource and
 `InvoicesController` a collection. Use `action:` to choose the action of a route, `Prefix` to

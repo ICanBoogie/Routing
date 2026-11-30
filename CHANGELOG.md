@@ -165,7 +165,8 @@ PHP 8.4+, `icanboogie/config`
   every one of them returns decoded `path_params`.
 - `Pattern::from()` caches patterns with weak references, a pattern that nothing holds is freed instead
   of staying in memory for the life of the process.
-- `RouteNotFound` extends `NotFound`.
+- The message of the `RouteNotFound` thrown by `UrlGeneratorWithRouteProvider` names the id or action that
+  matches no route.
 - Documented when the matched `Route` is added to the request context, and how to require
   authentication with a middleware, see [docs/Middleware.md](docs/Middleware.md).
 - Improved route resolution performance: `MemoizeByUri` finds static routes with a single array

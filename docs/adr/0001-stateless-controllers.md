@@ -206,8 +206,7 @@ final class MethodResponder implements Responder
     is inconsistent at runtime is a server error (500), not a 4xx.
 
   The exceptions build on the `ICanBoogie\HTTP` hierarchy (`NotFound`, `BadRequest`) and implement
-  `ICanBoogie\Routing\Exception`, as `Exception\RouteNotFound` does, so applications can catch them
-  by status or by library.
+  `ICanBoogie\Routing\Exception`, so applications can catch them by status or by library.
 - Rule: **services go through the constructor, request-derived values through method parameters.**
   Parameters are never services.
 

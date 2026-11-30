@@ -27,7 +27,12 @@ final readonly class UrlGeneratorWithRouteProvider implements UrlGenerator
             : $predicate_or_id_or_action;
 
         $route = $this->routes->route_for_predicate($predicate)
-            ?? throw new RouteNotFound(predicate: $predicate);
+            ?? throw new RouteNotFound(
+                is_string($predicate_or_id_or_action)
+                    ? "Unable to find route with the id or action `$predicate_or_id_or_action`."
+                    : RouteNotFound::DEFAULT_MESSAGE,
+                $predicate,
+            );
 
         $url = $route->pattern->format($path_params);
 

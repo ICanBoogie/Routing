@@ -36,8 +36,9 @@ The following exceptions are defined:
   is missing or can't be cast. It extends `ICanBoogie\HTTP\ClientError`, a 400.
 - [PathParameterNotValid][]: Thrown when a path value can't be cast to the type of the action's
   parameter, e.g. `/invoices/abc` for an `int $id`. It extends `ICanBoogie\HTTP\NotFound`.
-- [RouteNotFound][]: Thrown when no route matches a predicate, for instance when generating a URL.
-  It extends `ICanBoogie\HTTP\NotFound` and exposes the `predicate` that failed.
+- [RouteNotFound][]: Thrown when no route matches a predicate while generating a URL. It is a
+  `LogicException`, a mistake of the application rather than a "not found" response, and exposes the
+  `predicate` that failed.
 
 
 
