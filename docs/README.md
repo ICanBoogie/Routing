@@ -16,6 +16,7 @@
 - [Responding to a request](RespondingToRequests.md): from a request to a response.
 - [Action responders](ActionResponders.md): mapping actions to responders, PSR-11 containers.
 - [Middleware and events](Middleware.md): run code around every route.
+- [Securing routes](SecuringRoutes.md): mark routes with extensions, enforce access with a middleware.
 
 ## Controllers
 

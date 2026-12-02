@@ -15,7 +15,7 @@ use ICanBoogie\Routing\RouteProvider\Mutable;
 use ICanBoogie\Routing\Router;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Test\ICanBoogie\Routing\ConfigBuilder\Audience;
+use Test\ICanBoogie\Routing\ConfigBuilder\Access;
 use Throwable;
 
 final class RouterTest extends TestCase
@@ -75,11 +75,11 @@ final class RouterTest extends TestCase
     {
         $routes = new Mutable();
         $router = new Router($routes, new ActionResponderProvider\Mutable());
-        $router->$method('/articles', fn(): Response => new Response(), [ Audience::MEMBERS ]);
+        $router->$method('/articles', fn(): Response => new Response(), [ Access::MEMBERS ]);
 
         $actual = $routes->route_for_predicate(new ByUri('/articles', $http_method))?->extensions;
 
-        $this->assertSame([ Audience::MEMBERS ], $actual);
+        $this->assertSame([ Access::MEMBERS ], $actual);
     }
 
     /**

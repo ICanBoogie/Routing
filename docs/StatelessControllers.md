@@ -126,6 +126,22 @@ final class InvoicesController
 The prefix pattern may contain placeholders, they become path parameters of every method of the
 controller.
 
+### Extensions
+
+`#[Extensions(…)]` attaches objects to the routes of a controller, or of a method, e.g. to tell a middleware
+that a route requires authentication. See [Securing routes](SecuringRoutes.md).
+
+```php
+<?php
+
+use ICanBoogie\Routing\Attribute\Extensions;
+
+#[Extensions(Access::MEMBERS)]
+final class InvoicesController
+{
+}
+```
+
 ### Without attributes
 
 A `RouteBuilder` defines the same things in code, it is the second argument of

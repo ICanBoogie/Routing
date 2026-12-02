@@ -112,7 +112,7 @@ $url_generator->generate_url('articles:by_status', [ 'status' => 'draft' ]); // 
 ```
 
 Other features include [middleware and events](docs/Middleware.md) to run code around actions,
-[custom decoders](docs/StatelessControllers.md#decoders) to turn values into objects, and
+[route extensions](docs/SecuringRoutes.md) to secure routes, [custom decoders](docs/StatelessControllers.md#decoders) to turn values into objects, and
 [route providers](docs/RouteProviders.md) that make route lookup fast.
 
 
@@ -133,7 +133,8 @@ New to the package? Follow [Getting started](docs/GettingStarted.md). The full i
   [Route providers](docs/RouteProviders.md) · [URL generation](docs/UrlGeneration.md)
 - **Handling requests**: [Using the Router](docs/Router.md) ·
   [Responding to a request](docs/RespondingToRequests.md) ·
-  [Action responders](docs/ActionResponders.md) · [Middleware and events](docs/Middleware.md)
+  [Action responders](docs/ActionResponders.md) · [Middleware and events](docs/Middleware.md) ·
+  [Securing routes](docs/SecuringRoutes.md)
 - **Controllers**: [Stateless controllers](docs/StatelessControllers.md) ·
   [Controllers](docs/Controllers.md) · [Action controllers](docs/ActionControllers.md)
 - **Reference**: [Exceptions](docs/Exceptions.md)

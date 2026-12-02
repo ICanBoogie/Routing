@@ -8,16 +8,16 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use Test\ICanBoogie\Routing\ConfigBuilder\Audience;
+use Test\ICanBoogie\Routing\ConfigBuilder\Access;
 
 #[CoversClass(Extensions::class)]
 final class ExtensionsTest extends TestCase
 {
     public function test_keeps_the_extensions_in_order(): void
     {
-        $extensions = new Extensions(Audience::MEMBERS, Audience::EVERYONE);
+        $extensions = new Extensions(Access::MEMBERS, Access::EVERYONE);
 
-        $this->assertSame([ Audience::MEMBERS, Audience::EVERYONE ], $extensions->extensions);
+        $this->assertSame([ Access::MEMBERS, Access::EVERYONE ], $extensions->extensions);
     }
 
     public function test_at_least_one_is_required(): void
@@ -37,8 +37,8 @@ final class ExtensionsTest extends TestCase
 
     public function test_read_from_a_class_and_a_method(): void
     {
-        $controller = new #[Extensions(Audience::MEMBERS)] class {
-            #[Extensions(Audience::EVERYONE)]
+        $controller = new #[Extensions(Access::MEMBERS)] class {
+            #[Extensions(Access::EVERYONE)]
             public function show(): void
             {
             }
@@ -48,7 +48,7 @@ final class ExtensionsTest extends TestCase
         $of_class = $class->getAttributes(Extensions::class);
         $of_method = $class->getMethod('show')->getAttributes(Extensions::class);
 
-        $this->assertSame([ Audience::MEMBERS ], $of_class[0]->newInstance()->extensions);
-        $this->assertSame([ Audience::EVERYONE ], $of_method[0]->newInstance()->extensions);
+        $this->assertSame([ Access::MEMBERS ], $of_class[0]->newInstance()->extensions);
+        $this->assertSame([ Access::EVERYONE ], $of_method[0]->newInstance()->extensions);
     }
 }

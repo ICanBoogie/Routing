@@ -141,7 +141,8 @@ PHP 8.4+, `icanboogie/config`
   first. `ConfigBuilder` passes them to the `Route`, they were lost before. It fails when the attribute
   and the route builder both define the extensions of the same class or method. The methods of `Router`
   take `extensions` as a last argument. An enum case is a fine extension: `var_export()` exports it, with
-  no `__set_state()`, see [docs/Middleware.md](docs/Middleware.md#use-case-requiring-authentication).
+  no `__set_state()`, see [docs/SecuringRoutes.md](docs/SecuringRoutes.md), which explains how to secure
+  routes with extensions and a middleware.
 
 ### Deprecated Features
 

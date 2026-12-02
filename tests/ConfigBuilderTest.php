@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Test\ICanBoogie\Routing\ConfigBuilder\AbstractController;
 use Test\ICanBoogie\Routing\ConfigBuilder\ActionOfAnIdController;
 use Test\ICanBoogie\Routing\ConfigBuilder\ArticlesController;
-use Test\ICanBoogie\Routing\ConfigBuilder\Audience;
+use Test\ICanBoogie\Routing\ConfigBuilder\Access;
 use Test\ICanBoogie\Routing\ConfigBuilder\Cart;
 use Test\ICanBoogie\Routing\ConfigBuilder\ConflictingActionController;
 use Test\ICanBoogie\Routing\ConfigBuilder\DuplicateActionController;
@@ -347,10 +347,10 @@ final class ConfigBuilderTest extends TestCase
 
         // The extensions of the class come first, and the routes of a method share its extensions.
         $this->assertSame(
-            [ [ Audience::MEMBERS, Audience::EVERYONE ], [ Audience::MEMBERS, Audience::EVERYONE ] ],
+            [ [ Access::MEMBERS, Access::EVERYONE ], [ Access::MEMBERS, Access::EVERYONE ] ],
             $extensions_of('extended:list')
         );
-        $this->assertSame([ [ Audience::MEMBERS ] ], $extensions_of('extended:create'));
+        $this->assertSame([ [ Access::MEMBERS ] ], $extensions_of('extended:create'));
     }
 
     public function test_extensions_from_route_builder(): void
@@ -359,8 +359,8 @@ final class ConfigBuilderTest extends TestCase
             ->add_controller(
                 PlainController::class,
                 fn(RouteBuilder $r) => $r
-                    ->extensions(Audience::MEMBERS)
-                    ->method_extensions('show', Audience::EVERYONE)
+                    ->extensions(Access::MEMBERS)
+                    ->method_extensions('show', Access::EVERYONE)
                     ->get('/plain', 'list')
                     ->get('/plain/:id', 'show')
                     ->post('/plain', 'create', action: 'plain:store')
@@ -368,15 +368,15 @@ final class ConfigBuilderTest extends TestCase
             ->build();
 
         $this->assertSame(
-            [ Audience::MEMBERS ],
+            [ Access::MEMBERS ],
             $config->routes->route_for_predicate(new ByAction('plain:list'))?->extensions
         );
         $this->assertSame(
-            [ Audience::MEMBERS, Audience::EVERYONE ],
+            [ Access::MEMBERS, Access::EVERYONE ],
             $config->routes->route_for_predicate(new ByAction('plain:show'))?->extensions
         );
         $this->assertSame(
-            [ Audience::MEMBERS ],
+            [ Access::MEMBERS ],
             $config->routes->route_for_predicate(new ByAction('plain:store'))?->extensions
         );
     }
@@ -391,7 +391,7 @@ final class ConfigBuilderTest extends TestCase
 
         new ConfigBuilder()->add_controller(
             ExtendedController::class,
-            fn(RouteBuilder $r) => $r->extensions(Audience::EVERYONE)
+            fn(RouteBuilder $r) => $r->extensions(Access::EVERYONE)
         );
     }
 
@@ -405,7 +405,7 @@ final class ConfigBuilderTest extends TestCase
 
         new ConfigBuilder()->add_controller(
             ExtendedController::class,
-            fn(RouteBuilder $r) => $r->method_extensions('list', Audience::EVERYONE)
+            fn(RouteBuilder $r) => $r->method_extensions('list', Access::EVERYONE)
         );
     }
 
@@ -416,7 +416,7 @@ final class ConfigBuilderTest extends TestCase
 
         new ConfigBuilder()->add_controller(
             PlainController::class,
-            fn(RouteBuilder $r) => $r->get('/plain', 'list')->method_extensions('missing', Audience::MEMBERS)
+            fn(RouteBuilder $r) => $r->get('/plain', 'list')->method_extensions('missing', Access::MEMBERS)
         );
     }
 
@@ -427,7 +427,7 @@ final class ConfigBuilderTest extends TestCase
 
         new ConfigBuilder()->add_controller(
             PlainController::class,
-            fn(RouteBuilder $r) => $r->get('/plain', 'list')->method_extensions('show', Audience::MEMBERS)
+            fn(RouteBuilder $r) => $r->get('/plain', 'list')->method_extensions('show', Access::MEMBERS)
         );
     }
 
@@ -444,7 +444,7 @@ final class ConfigBuilderTest extends TestCase
         // Looking up a route fills the cache of the compiled provider, so compare before.
         $this->assertEquals($config, eval('return ' . var_export($config, true) . ';'));
         $this->assertSame(
-            [ Audience::MEMBERS, Audience::EVERYONE ],
+            [ Access::MEMBERS, Access::EVERYONE ],
             $config->routes->route_for_predicate(new ByAction('extended:list'))?->extensions
         );
     }

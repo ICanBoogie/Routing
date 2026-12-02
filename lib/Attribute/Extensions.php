@@ -17,6 +17,9 @@ use function array_values;
  *
  * Attribute arguments are constant expressions: enum cases and `new Foo(…)` with constant arguments
  * qualify. For anything else, use {@see \ICanBoogie\Routing\RouteBuilder::extensions()}.
+ *
+ * The usual use is securing routes, e.g. `#[Extensions(Access::MEMBERS)]`. An extension does nothing on
+ * its own, a middleware has to read it, see docs/SecuringRoutes.md.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_METHOD)]
 final readonly class Extensions

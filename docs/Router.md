@@ -31,7 +31,7 @@ Available methods: `any`, `get`, `post`, `put`, `patch`, `delete`, `head`, `opti
 pattern are in `$request->path_params`.
 
 Each method accepts route `extensions` as a last argument, e.g.
-`$router->get('/account', $closure, [ Audience::MEMBERS ])`, see [Middleware](Middleware.md).
+`$router->get('/account', $closure, [ Access::MEMBERS ])`, see [Middleware](Middleware.md).
 
 `Router` requires _mutable_ providers (`RouteProvider\Mutable` and `ActionResponderProvider\Mutable`).
 

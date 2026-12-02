@@ -109,99 +109,10 @@ Throw `ICanBoogie\HTTP\AuthenticationRequired` from a middleware when the reques
 authenticated. The exception is a `ClientError` (401); as with any exception raised while
 responding, it is up to the HTTP layer to turn it into a response, e.g. a login form or a redirection.
 
-Not every route needs authentication, so mark the ones that do. Route extensions are objects attached
-to a route; they must implement `__set_state()` to survive `RouteProvider\Compiled`, unless they are
-enum cases.
-
-Controllers take them with the attribute `#[Extensions(…)]`, on the class for all its routes, or on a
-method for the routes that lead to it; the extensions of the class come first. The route builder has
-`$r->extensions(…)` and `$r->method_extensions('show', …)`. Extensions belong to an action, not to one of
-its routes, so the routes of a method share them. Attribute arguments must be constant expressions: enum
-cases and `new Foo(…)` with constant arguments qualify; for anything else, use the route builder. The
-methods of `Router` take them as a last argument.
-
-```php
-<?php
-
-final readonly class RequiresAuthentication
-{
-    public static function __set_state(array $an_array): self
-    {
-        return new self();
-    }
-}
-```
-
-```php
-<?php
-
-use ICanBoogie\HTTP\AuthenticationRequired;
-use ICanBoogie\HTTP\Request;
-use ICanBoogie\HTTP\Responder;
-use ICanBoogie\HTTP\Response;
-use ICanBoogie\Routing\Middleware;
-use ICanBoogie\Routing\Route;
-
-final class RequireAuthentication implements Middleware
-{
-    public function responder(Responder $next): Responder
-    {
-        return new readonly class ($next) implements Responder {
-            public function __construct(private Responder $next)
-            {
-            }
-
-            public function respond(Request $request): Response
-            {
-                $route = $request->context->get(Route::class);
-
-                if ($this->requires_authentication($route) && !$this->is_authenticated($request)) {
-                    throw new AuthenticationRequired();
-                }
-
-                return $this->next->respond($request);
-            }
-
-            private function requires_authentication(Route $route): bool
-            {
-                foreach ($route->extensions as $extension) {
-                    if ($extension instanceof RequiresAuthentication) {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-
-            private function is_authenticated(Request $request): bool
-            {
-                // `$request->cookie` is the `$_COOKIE` super global, it is not validated.
-                // Verify the token with your own session or token service.
-                return isset($request->cookie['auth']);
-            }
-        };
-    }
-}
-```
-
-Declare the route with the extension, and add the middleware to the collection. The first middleware
-added is the closest to the endpoint, so add `RequireAuthentication` before `Alter` to have
-`BeforeRespondEvent` listeners run first, or after it to have the check run first.
-
-```php
-<?php
-
-use ICanBoogie\Routing\Route;
-
-new Route('/account', 'account:show', extensions: [ new RequiresAuthentication() ]);
-
-new MiddlewareCollection([ new Alter(), new RequireAuthentication() ]);
-```
-
-> [!TIP]
-> If the protected routes share an action prefix, such as `admin:users:index`, you can skip the
-> extension and test `$route->action` instead, e.g. `str_starts_with($route->action, 'admin:')`.
-> Nothing to mark on each route, but the convention then carries the security rule.
+Not every route needs authentication, so mark the ones that do: route extensions are objects attached to a
+route, e.g. with `#[Extensions(Access::MEMBERS)]` on a controller, and the middleware reads them from the
+route in the context. [Securing routes](SecuringRoutes.md) has the extensions, the attribute and a complete
+middleware.
 
 
 
