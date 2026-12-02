@@ -372,7 +372,22 @@ array. `of` is only valid for a parameter typed `array`, and an array cannot be 
 
 A value that is missing, or `null`, is the default value of the parameter, or `null` when it is
 nullable. Otherwise, the request is not valid. An empty string is a value, an `int` parameter
-doesn't accept it. A path parameter, unlike the others, is always checked against the pattern when
+doesn't accept it. A value that cannot be cast is not valid either. Both are reported by
+`Exception\ParameterNotValid`, a 400, see [Failures](#failures):
+
+```php
+<?php
+
+use ICanBoogie\Routing\Attribute\Query;
+
+public function search(
+    #[Query] string $q,             // missing: 400, "?q=" is "", "?q[]=a" is a 400
+    #[Query] int $page = 1,         // missing: 1, "?page=abc", "?page=", "?page[]=1" are a 400
+    #[Query] ?string $scope = null, // missing: null, only a nested array can fail
+): Response
+```
+
+A path parameter, unlike the others, is always checked against the pattern when
 the configuration is built, whereas a value of the query string or of the body is the client's to
 provide.
 
@@ -931,7 +946,13 @@ $responders = new WithMiddleware(
 
 ## Failures
 
-Failures are reported by exceptions that the HTTP stack turns into responses.
+Failures are reported by exceptions that carry the status of the response.
+
+`ICanBoogie/Routing` doesn't turn them into responses. `ICanBoogie\HTTP\Responder\WithRecovery`
+emits a `RecoverEvent` and rethrows the exception when no listener provides a response
+(`icanboogie/http`, `docs/Responders.md`). The 400 is only sent if the application recovers the
+exception, e.g. with a listener attached to `ICanBoogie\HTTP\Exception`; otherwise a
+`ParameterNotValid` propagates like any uncaught exception.
 
 | Exception                         | When                                                                                | Status |
 |-----------------------------------|-------------------------------------------------------------------------------------|--------|

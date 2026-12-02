@@ -42,7 +42,7 @@ final readonly class ArticlesController
     ) {
     }
 
-    // GET /articles?page=2
+    // GET /articles?page=2 — "?page=abc" is a 400
     #[Get(id: 'articles')]
     public function list(#[Query] int $page = 1): Json
     {

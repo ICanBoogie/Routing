@@ -10,7 +10,9 @@ use ICanBoogie\Routing\Decoder;
  *
  * The value is cast to the type of the parameter, `int`, `float`, `string`, `bool`, or a backed
  * enum. A missing value is the default value of the parameter, or `null` if it is nullable,
- * otherwise the request is not valid.
+ * otherwise the request is not valid. A value that cannot be cast is not valid either, an empty
+ * string is not an `int`. Either way an {@see \ICanBoogie\Routing\Exception\ParameterNotValid} is
+ * thrown, a 400.
  *
  * A parameter typed `array` receives a list of values, e.g. `?tags[]=a&tags[]=b`. The elements are
  * cast to the type given by `of`; without it they are provided as the client sent them, unvalidated.

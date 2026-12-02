@@ -143,6 +143,28 @@ final class FromConfigTest extends TestCase
         }
     }
 
+    public function test_mistyped_query_parameter_is_a_bad_request(): void
+    {
+        $provider = $this->request_provider(SearchController::class);
+        $request = Request::from([
+            'uri' => '/search/books',
+            'method' => RequestMethod::METHOD_GET,
+            'query_params' => [ 'q' => 'php', 'page' => 'abc' ],
+        ]);
+        $responder = $provider->responder_for_request($request);
+        $this->assertNotNull($responder);
+
+        try {
+            $responder->respond($request);
+            $this->fail("Expected exception");
+        } catch (ParameterNotValid $e) {
+            $this->assertSame(400, $e->getCode());
+            $this->assertFalse($e->missing);
+            $this->assertSame('page', $e->name);
+            $this->assertSame('int', $e->type);
+        }
+    }
+
     public function test_no_route_no_responder(): void
     {
         $provider = $this->request_provider();
