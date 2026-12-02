@@ -15,6 +15,7 @@ use ICanBoogie\Routing\RouteProvider\Mutable;
 use ICanBoogie\Routing\Router;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Test\ICanBoogie\Routing\ConfigBuilder\Audience;
 use Throwable;
 
 final class RouterTest extends TestCase
@@ -67,6 +68,18 @@ final class RouterTest extends TestCase
             [ 'trace', RequestMethod::METHOD_TRACE ],
 
         ];
+    }
+
+    #[DataProvider('provide_method')]
+    public function test_extensions(string $method, RequestMethod $http_method): void
+    {
+        $routes = new Mutable();
+        $router = new Router($routes, new ActionResponderProvider\Mutable());
+        $router->$method('/articles', fn(): Response => new Response(), [ Audience::MEMBERS ]);
+
+        $actual = $routes->route_for_predicate(new ByUri('/articles', $http_method))?->extensions;
+
+        $this->assertSame([ Audience::MEMBERS ], $actual);
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace Test\ICanBoogie\Routing;
 
 use ICanBoogie\HTTP\RequestMethod;
+use ICanBoogie\Routing\Attribute\Extensions;
 use ICanBoogie\Routing\Attribute\Prefix;
 use ICanBoogie\Routing\Config\TransientRoute;
 use ICanBoogie\Routing\Exception\ConfigNotValid;
@@ -12,11 +13,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Test\ICanBoogie\Routing\ConfigBuilder\Audience;
 
 use function array_map;
 
 #[CoversClass(RouteBuilder::class)]
 #[CoversClass(TransientRoute::class)]
+#[UsesClass(Extensions::class)]
 #[UsesClass(Prefix::class)]
 final class RouteBuilderTest extends TestCase
 {
@@ -125,6 +128,58 @@ final class RouteBuilderTest extends TestCase
         $this->expectExceptionMessage("The prefix is already defined.");
 
         $builder->prefix(action: 'cart');
+    }
+
+    public function test_extensions(): void
+    {
+        $builder = new RouteBuilder();
+
+        $this->assertNull($builder->extensions);
+        $this->assertSame($builder, $builder->extensions(Audience::MEMBERS, Audience::EVERYONE));
+        $this->assertSame([ Audience::MEMBERS, Audience::EVERYONE ], $builder->extensions?->extensions);
+    }
+
+    public function test_extensions_are_validated(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new RouteBuilder()->extensions();
+    }
+
+    public function test_extensions_can_be_defined_once(): void
+    {
+        $builder = new RouteBuilder()->extensions(Audience::MEMBERS);
+
+        $this->expectException(ConfigNotValid::class);
+        $this->expectExceptionMessage("The extensions are already defined.");
+
+        $builder->extensions(Audience::EVERYONE);
+    }
+
+    public function test_method_extensions(): void
+    {
+        $builder = new RouteBuilder();
+
+        $this->assertSame([], $builder->method_extensions);
+        $this->assertSame($builder, $builder->method_extensions('show', Audience::MEMBERS));
+        $this->assertSame([ Audience::MEMBERS ], $builder->method_extensions['show']->extensions);
+    }
+
+    public function test_method_extensions_are_validated(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new RouteBuilder()->method_extensions('show');
+    }
+
+    public function test_method_extensions_can_be_defined_once_by_method(): void
+    {
+        $builder = new RouteBuilder()->method_extensions('show', Audience::MEMBERS);
+
+        $this->expectException(ConfigNotValid::class);
+        $this->expectExceptionMessage("The extensions of `show()` are already defined.");
+
+        $builder->method_extensions('show', Audience::EVERYONE);
     }
 
     public function test_prefix_applies_wherever_the_call_sits(): void

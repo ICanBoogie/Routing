@@ -4,6 +4,7 @@ namespace ICanBoogie\Routing;
 
 use Closure;
 use ICanBoogie\Config\Builder;
+use ICanBoogie\Routing\Attribute\Extensions;
 use ICanBoogie\Routing\Attribute\Name;
 use ICanBoogie\Routing\Attribute\Prefix;
 use ICanBoogie\Routing\Config\ActionDefinition;
@@ -14,6 +15,7 @@ use ICanBoogie\Routing\Exception\InvalidPattern;
 use olvlvl\ComposerAttributeCollector\Attributes;
 use ReflectionAttribute;
 use ReflectionClass;
+use ReflectionMethod;
 
 use function array_map;
 use function class_exists;
@@ -119,6 +121,9 @@ final class ConfigBuilder implements Builder
             throw new ConfigNotValid("`$class->name` has no routes.");
         }
 
+        $class_extensions = $this->resolve_extensions($class, $builder->extensions, 'RouteBuilder::extensions()');
+        $builder_extensions = $this->resolve_builder_method_extensions($class, $builder, $routes_by_method);
+
         $routes = [];
         $origins = [];
         $actions = [];
@@ -126,7 +131,15 @@ final class ConfigBuilder implements Builder
         // Nothing is registered before everything is valid.
 
         foreach ($routes_by_method as $method_name => $method_routes) {
-            $resolved = $this->resolve_routes($class, $method_name, $method_routes, $prefix, $name);
+            $extensions = [
+                ...$class_extensions,
+                ...$this->resolve_extensions(
+                    $class->getMethod($method_name),
+                    $builder_extensions[$method_name] ?? null,
+                    'RouteBuilder::method_extensions()'
+                ),
+            ];
+            $resolved = $this->resolve_routes($class, $method_name, $method_routes, $prefix, $name, $extensions);
             $plan = PlanBuilder::build(
                 $class->getMethod($method_name),
                 array_map(fn(Route $route): Pattern => $route->pattern, $resolved)
@@ -337,6 +350,85 @@ final class ConfigBuilder implements Builder
     }
 
     /**
+     * @param ReflectionClass<object>|ReflectionMethod $target
+     *     The controller, or one of its methods.
+     * @param string $builder_call
+     *     How the route builder defines them, for the message.
+     *
+     * @return list<object>
+     *
+     * @throws ConfigNotValid if the extensions are defined by both the attribute and the route builder,
+     *     or if the target has multiple attributes.
+     */
+    private function resolve_extensions(
+        ReflectionClass|ReflectionMethod $target,
+        ?Extensions $from_builder,
+        string $builder_call,
+    ): array {
+        $attributes = $target->getAttributes(Extensions::class, ReflectionAttribute::IS_INSTANCEOF);
+        $label = $target instanceof ReflectionClass ? "`$target->name`" : "`$target->class::$target->name()`";
+
+        if (count($attributes) > 1) {
+            throw new ConfigNotValid("$label has multiple #[Extensions], only one is allowed.");
+        }
+
+        if (!$attributes) {
+            return $from_builder->extensions ?? [];
+        }
+
+        if ($from_builder) {
+            throw new ConfigNotValid(
+                "$label defines its extensions with both the attribute #[Extensions] and $builder_call."
+            );
+        }
+
+        /** @var Extensions $attribute */
+        $attribute = $attributes[0]->newInstance();
+
+        return $attribute->extensions;
+    }
+
+    /**
+     * The extensions defined with {@see RouteBuilder::method_extensions()}, by the name of the method
+     * as declared.
+     *
+     * @param ReflectionClass<object> $class
+     * @param array<non-empty-string, non-empty-list<TransientRoute>> $routes_by_method
+     *
+     * @return array<non-empty-string, Extensions>
+     *
+     * @throws ConfigNotValid if a method doesn't exist or has no routes, because the extensions would
+     *     be lost.
+     */
+    private function resolve_builder_method_extensions(
+        ReflectionClass $class,
+        RouteBuilder $builder,
+        array $routes_by_method,
+    ): array {
+        $resolved = [];
+
+        foreach ($builder->method_extensions as $method => $extensions) {
+            if (!$class->hasMethod($method)) {
+                throw new ConfigNotValid("`$class->name` doesn't have a method `$method()`.");
+            }
+
+            $name = $class->getMethod($method)->name;
+
+            if (!isset($routes_by_method[$name])) {
+                throw new ConfigNotValid("`$class->name::$name()` has extensions but no routes.");
+            }
+
+            if (isset($resolved[$name])) {
+                throw new ConfigNotValid("The extensions of `$name()` are already defined.");
+            }
+
+            $resolved[$name] = $extensions;
+        }
+
+        return $resolved;
+    }
+
+    /**
      * @param ReflectionClass<object> $class
      *
      * @return array<non-empty-string, non-empty-list<TransientRoute>>
@@ -382,6 +474,8 @@ final class ConfigBuilder implements Builder
      * @param non-empty-list<TransientRoute> $routes
      * @param non-empty-string|null $name
      *     Name of the controller, when it is not inferred from the class.
+     * @param list<object> $extensions
+     *     The extensions of the action, shared by its routes.
      *
      * @return list<Route>
      *
@@ -393,6 +487,7 @@ final class ConfigBuilder implements Builder
         array $routes,
         ?Prefix $prefix,
         ?string $name,
+        array $extensions,
     ): array {
         $resolved = [];
 
@@ -417,7 +512,7 @@ final class ConfigBuilder implements Builder
             }
 
             try {
-                $resolved[] = new Route($pattern, $action, $route->methods, $route->id);
+                $resolved[] = new Route($pattern, $action, $route->methods, $route->id, $extensions);
             } catch (InvalidPattern $e) {
                 throw new ConfigNotValid(
                     "`$class->name::$method()` has an invalid pattern `$pattern`: {$e->getMessage()}",

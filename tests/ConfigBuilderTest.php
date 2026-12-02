@@ -37,10 +37,12 @@ use PHPUnit\Framework\TestCase;
 use Test\ICanBoogie\Routing\ConfigBuilder\AbstractController;
 use Test\ICanBoogie\Routing\ConfigBuilder\ActionOfAnIdController;
 use Test\ICanBoogie\Routing\ConfigBuilder\ArticlesController;
+use Test\ICanBoogie\Routing\ConfigBuilder\Audience;
 use Test\ICanBoogie\Routing\ConfigBuilder\Cart;
 use Test\ICanBoogie\Routing\ConfigBuilder\ConflictingActionController;
 use Test\ICanBoogie\Routing\ConfigBuilder\DuplicateActionController;
 use Test\ICanBoogie\Routing\ConfigBuilder\EmptyPatternController;
+use Test\ICanBoogie\Routing\ConfigBuilder\ExtendedController;
 use Test\ICanBoogie\Routing\ConfigBuilder\FirstIdController;
 use Test\ICanBoogie\Routing\ConfigBuilder\IdIsActionController;
 use Test\ICanBoogie\Routing\ConfigBuilder\IdOfAnActionController;
@@ -331,6 +333,119 @@ final class ConfigBuilderTest extends TestCase
         $this->assertSame(
             RequestMethod::METHOD_POST,
             $config->routes->route_for_predicate(new ByAction('plain:store'))?->methods
+        );
+    }
+
+    public function test_extensions_from_attributes(): void
+    {
+        $config = new ConfigBuilder()->add_controller(ExtendedController::class)->build();
+        $routes = iterator_to_array($config->routes);
+        $extensions_of = fn(string $action): array => array_values(array_map(
+            fn(Route $route) => $route->extensions,
+            array_filter($routes, fn(Route $route) => $route->action === $action)
+        ));
+
+        // The extensions of the class come first, and the routes of a method share its extensions.
+        $this->assertSame(
+            [ [ Audience::MEMBERS, Audience::EVERYONE ], [ Audience::MEMBERS, Audience::EVERYONE ] ],
+            $extensions_of('extended:list')
+        );
+        $this->assertSame([ [ Audience::MEMBERS ] ], $extensions_of('extended:create'));
+    }
+
+    public function test_extensions_from_route_builder(): void
+    {
+        $config = new ConfigBuilder()
+            ->add_controller(
+                PlainController::class,
+                fn(RouteBuilder $r) => $r
+                    ->extensions(Audience::MEMBERS)
+                    ->method_extensions('show', Audience::EVERYONE)
+                    ->get('/plain', 'list')
+                    ->get('/plain/:id', 'show')
+                    ->post('/plain', 'create', action: 'plain:store')
+            )
+            ->build();
+
+        $this->assertSame(
+            [ Audience::MEMBERS ],
+            $config->routes->route_for_predicate(new ByAction('plain:list'))?->extensions
+        );
+        $this->assertSame(
+            [ Audience::MEMBERS, Audience::EVERYONE ],
+            $config->routes->route_for_predicate(new ByAction('plain:show'))?->extensions
+        );
+        $this->assertSame(
+            [ Audience::MEMBERS ],
+            $config->routes->route_for_predicate(new ByAction('plain:store'))?->extensions
+        );
+    }
+
+    public function test_extensions_defined_by_both_the_attribute_and_the_route_builder_for_the_class(): void
+    {
+        $this->expectException(ConfigNotValid::class);
+        $this->expectExceptionMessage(
+            '`' . ExtendedController::class
+            . '` defines its extensions with both the attribute #[Extensions] and RouteBuilder::extensions().'
+        );
+
+        new ConfigBuilder()->add_controller(
+            ExtendedController::class,
+            fn(RouteBuilder $r) => $r->extensions(Audience::EVERYONE)
+        );
+    }
+
+    public function test_extensions_defined_by_both_the_attribute_and_the_route_builder_for_a_method(): void
+    {
+        $this->expectException(ConfigNotValid::class);
+        $this->expectExceptionMessage(
+            '`' . ExtendedController::class . '::list()` defines its extensions with both the attribute'
+            . ' #[Extensions] and RouteBuilder::method_extensions().'
+        );
+
+        new ConfigBuilder()->add_controller(
+            ExtendedController::class,
+            fn(RouteBuilder $r) => $r->method_extensions('list', Audience::EVERYONE)
+        );
+    }
+
+    public function test_extensions_of_a_method_that_does_not_exist(): void
+    {
+        $this->expectException(ConfigNotValid::class);
+        $this->expectExceptionMessage('`' . PlainController::class . "` doesn't have a method `missing()`.");
+
+        new ConfigBuilder()->add_controller(
+            PlainController::class,
+            fn(RouteBuilder $r) => $r->get('/plain', 'list')->method_extensions('missing', Audience::MEMBERS)
+        );
+    }
+
+    public function test_extensions_of_a_method_without_routes(): void
+    {
+        $this->expectException(ConfigNotValid::class);
+        $this->expectExceptionMessage('`' . PlainController::class . '::show()` has extensions but no routes.');
+
+        new ConfigBuilder()->add_controller(
+            PlainController::class,
+            fn(RouteBuilder $r) => $r->get('/plain', 'list')->method_extensions('show', Audience::MEMBERS)
+        );
+    }
+
+    /**
+     * An enum is exported by `var_export()` with no help from the extension.
+     */
+    public function test_extensions_survive_compilation(): void
+    {
+        $config = new ConfigBuilder()
+            ->add_controller(ExtendedController::class)
+            ->cache_strategy(CacheStrategy::COMPILE)
+            ->build();
+
+        // Looking up a route fills the cache of the compiled provider, so compare before.
+        $this->assertEquals($config, eval('return ' . var_export($config, true) . ';'));
+        $this->assertSame(
+            [ Audience::MEMBERS, Audience::EVERYONE ],
+            $config->routes->route_for_predicate(new ByAction('extended:list'))?->extensions
         );
     }
 

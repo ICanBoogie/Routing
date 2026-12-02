@@ -3,12 +3,14 @@
 namespace ICanBoogie\Routing;
 
 use ICanBoogie\HTTP\RequestMethod;
+use ICanBoogie\Routing\Attribute\Extensions;
 use ICanBoogie\Routing\Attribute\Prefix;
 use ICanBoogie\Routing\Config\TransientRoute;
 use ICanBoogie\Routing\Exception\ConfigNotValid;
 
 /**
- * Defines the routes of a controller, and their prefixes, for people who don't use attributes.
+ * Defines the routes of a controller, and their prefixes and extensions, for people who don't use
+ * attributes.
  *
  * ```php
  * $builder->add_controller(
@@ -19,7 +21,8 @@ use ICanBoogie\Routing\Exception\ConfigNotValid;
  * );
  * ```
  *
- * It is the counterpart of the attributes {@see Attribute\Route} and {@see Attribute\Prefix}.
+ * It is the counterpart of the attributes {@see Attribute\Route}, {@see Attribute\Prefix} and
+ * {@see Attribute\Extensions}.
  */
 final class RouteBuilder
 {
@@ -27,6 +30,18 @@ final class RouteBuilder
      * The prefix defined with {@see prefix()}.
      */
     public private(set) ?Prefix $prefix = null;
+
+    /**
+     * The extensions defined with {@see extensions()}.
+     */
+    public private(set) ?Extensions $extensions = null;
+
+    /**
+     * The extensions defined with {@see method_extensions()}, by method name.
+     *
+     * @var array<non-empty-string, Extensions>
+     */
+    public private(set) array $method_extensions = [];
 
     /**
      * @var list<TransientRoute>
@@ -51,6 +66,46 @@ final class RouteBuilder
         }
 
         $this->prefix = new Prefix($pattern, $action);
+
+        return $this;
+    }
+
+    /**
+     * Defines the extensions of all the routes of the controller, wherever the call sits. They come
+     * before the extensions of a method. See {@see Extensions}.
+     *
+     * @return $this
+     *
+     * @throws ConfigNotValid if the extensions are already defined.
+     */
+    public function extensions(object ...$extensions): self
+    {
+        if ($this->extensions) {
+            throw new ConfigNotValid("The extensions are already defined.");
+        }
+
+        $this->extensions = new Extensions(...$extensions);
+
+        return $this;
+    }
+
+    /**
+     * Defines the extensions of the routes of a method of the controller. See {@see Extensions}.
+     *
+     * @param non-empty-string $method
+     *     Name of the method of the controller.
+     *
+     * @return $this
+     *
+     * @throws ConfigNotValid if the extensions of the method are already defined.
+     */
+    public function method_extensions(string $method, object ...$extensions): self
+    {
+        if (isset($this->method_extensions[$method])) {
+            throw new ConfigNotValid("The extensions of `$method()` are already defined.");
+        }
+
+        $this->method_extensions[$method] = new Extensions(...$extensions);
 
         return $this;
     }

@@ -135,6 +135,13 @@ PHP 8.4+, `icanboogie/config`
   exposed by accident. A list is encoded item by item. Use `encode` to plug a
   serializer, and `tweak` to alter the response (e.g. `Cache-Control`), see
   [docs/StatelessControllers.md](docs/StatelessControllers.md).
+- Added the attribute `#[Extensions]`, for the classes and the methods of controllers, and
+  `RouteBuilder::extensions()` and `RouteBuilder::method_extensions()`, which define the extensions of
+  routes. They belong to an action, so the routes of a method share them, and those of the class come
+  first. `ConfigBuilder` passes them to the `Route`, they were lost before. It fails when the attribute
+  and the route builder both define the extensions of the same class or method. The methods of `Router`
+  take `extensions` as a last argument. An enum case is a fine extension: `var_export()` exports it, with
+  no `__set_state()`, see [docs/Middleware.md](docs/Middleware.md#use-case-requiring-authentication).
 
 ### Deprecated Features
 

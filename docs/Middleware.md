@@ -110,7 +110,15 @@ authenticated. The exception is a `ClientError` (401); as with any exception rai
 responding, it is up to the HTTP layer to turn it into a response, e.g. a login form or a redirection.
 
 Not every route needs authentication, so mark the ones that do. Route extensions are objects attached
-to a route; they must implement `__set_state()` to survive `RouteProvider\Compiled`.
+to a route; they must implement `__set_state()` to survive `RouteProvider\Compiled`, unless they are
+enum cases.
+
+Controllers take them with the attribute `#[Extensions(…)]`, on the class for all its routes, or on a
+method for the routes that lead to it; the extensions of the class come first. The route builder has
+`$r->extensions(…)` and `$r->method_extensions('show', …)`. Extensions belong to an action, not to one of
+its routes, so the routes of a method share them. Attribute arguments must be constant expressions: enum
+cases and `new Foo(…)` with constant arguments qualify; for anything else, use the route builder. The
+methods of `Router` take them as a last argument.
 
 ```php
 <?php
