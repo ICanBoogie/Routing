@@ -44,9 +44,10 @@ final readonly class Json implements IntoResponse
      * @param (Closure(mixed): string)|null $encode
      *     Encodes a value to a JSON string, it is called for each item when `$data` is a list.
      *     Defaults to `json_encode()` with `JSON_THROW_ON_ERROR`.
-     * @param (Closure(Response): void)|null $tweak
+     * @param (Closure(Response): mixed)|null $tweak
      *     Called with the response just before it is returned, after the status and content type
      *     are set, e.g. `fn(Response $r) => $r->headers->cache_control->max_age = 60`.
+     *     The return value is ignored, so that arrow functions and generic closures are accepted.
      */
     public function __construct(
         private mixed $value,

@@ -2,6 +2,7 @@
 
 namespace Test\ICanBoogie\Routing\IntoResponse;
 
+use Closure;
 use ICanBoogie\HTTP\Request;
 use ICanBoogie\HTTP\Response;
 use ICanBoogie\Routing\IntoResponse\Json;
@@ -91,6 +92,21 @@ final class JsonTest extends TestCase
 
         $this->assertSame(60, $response->headers->cache_control->max_age);
         $this->assertSame('application/vnd.api+json', (string) $response->headers->content_type);
+    }
+
+    public function test_tweak_accepts_a_generic_closure_and_ignores_its_return_value(): void
+    {
+        /** @var Closure<T of Response>(T): T $tweak */
+        $tweak = static function (Response $r): Response {
+            $r->headers->cache_control->max_age = 60;
+
+            return new Response('ignored');
+        };
+
+        $actual = new Json([], tweak: $tweak)->into_response($this->request());
+
+        $this->assertSame(60, $actual->headers->cache_control->max_age);
+        $this->assertSame('[]', $actual->body);
     }
 
     public function test_rejects_a_plain_object_nested_in_an_array(): void

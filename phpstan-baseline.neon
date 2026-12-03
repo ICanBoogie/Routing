@@ -97,13 +97,13 @@ parameters:
 			path: tests/Decoder/Probe.php
 
 		-
-			message: '#^Method JsonSerializable@anonymous/tests/IntoResponse/JsonTest\.php\:112\:\:jsonSerialize\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method JsonSerializable@anonymous/tests/IntoResponse/JsonTest\.php\:128\:\:jsonSerialize\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/IntoResponse/JsonTest.php
 
 		-
-			message: '#^Method JsonSerializable@anonymous/tests/IntoResponse/JsonTest\.php\:39\:\:jsonSerialize\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method JsonSerializable@anonymous/tests/IntoResponse/JsonTest\.php\:40\:\:jsonSerialize\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/IntoResponse/JsonTest.php
