@@ -459,12 +459,17 @@ use ICanBoogie\Routing\MiddlewareCollection;
 $responders = new WithMiddleware($responders, new MiddlewareCollection([ new DecodeJsonBody() ]));
 ```
 
-It runs once the request is routed, before the parameters of the action are resolved. Add it after
-the middleware that reads `request_params`, so that it runs before them.
+It runs once the request is routed, before the parameters of the action are resolved. The first
+middleware added is the closest to the endpoint and the last to run, so add it after the middleware
+that reads `request_params`, for it to run before them.
 
 - Only a request with the content type `application/json` is decoded, whatever its parameters, such
   as `charset`. Types with a suffix, such as `application/merge-patch+json`, are not.
-- A body that is not valid JSON is a 400, `Exception\BodyNotValid`.
+- A body that is not valid JSON is a 400, `Exception\BodyNotValid`. The middleware wraps every
+  action, so this applies to those that read the body with `#[Body]` or don't read it at all. For
+  a `#[Body]` decoder, the exception changes: without the middleware, it is the
+  `Exception\ParameterNotValid` of the parameter (also a 400, with `NotDecodable` as previous
+  exception); with it, the decoder is never reached.
 - An empty body, a list, or a scalar leaves `request_params` as it is, so that an action can read it
   with `#[Body]`. For a `#[Part]` parameter, the value is missing.
 

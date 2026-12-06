@@ -47,7 +47,9 @@ Controllers have their own, finer events, see [Controllers](Controllers.md).
 
 `Middleware\DecodeJsonBody` decodes the JSON object found in the body of an `application/json`
 request, so that `#[Part]` can read it, see
-[Reading a JSON body](StatelessControllers.md#reading-a-json-body).
+[Reading a JSON body](StatelessControllers.md#reading-a-json-body). A body that is not valid JSON
+is rejected with `Exception\BodyNotValid` for every action, including those that read the body with
+`#[Body]`.
 
 ## Writing middleware
 
